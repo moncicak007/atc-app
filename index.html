@@ -40,6 +40,7 @@ button{font-weight:600;font-size:14px;-webkit-user-select:none;user-select:none}
 a[href*="netlify"],[class*="netlify"],[id*="netlify"],iframe[src*="netlify"],body>*:not([id]):not(script):not(style){display:none!important}
 .rwr{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;margin-bottom:4px;background:#0e151c;border-left:4px solid #2c3a4a}.rwr.g{border-color:var(--g);background:#0f2218}.rwr.am{border-color:var(--a);background:#241c0c}.rwr.rd{border-color:var(--r);background:#2a1212}.rwr b{width:40px;font:700 15px ui-monospace,Menlo,monospace}.rwr span{flex:1;font-size:12px}.rwr.g span{color:var(--g)}.rwr.am span{color:var(--a)}.rwr.rd span{color:var(--r)}.rwr button{width:auto;font-size:12px;padding:6px 8px}
 #bGa{background:#7a3b00;border-color:var(--a);color:#fff;height:42px;font-size:15px}.acc{width:auto;margin-top:4px;font-size:12px;padding:5px 10px;background:#1c8f4e;border-color:var(--g);color:#fff}
+.ab{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.06em;background:var(--c);color:#04212a;border-radius:4px;padding:2px 5px;white-space:nowrap}.rwr.cur{outline:1px solid var(--c)}.rwr button.dis{background:#1a2028;color:var(--m);opacity:.75;font-size:11px;max-width:112px}
 </style></head><body>
 <div id="top">
 <div class="k"><small>CALLSIGN</small><b id="tCs">—</b></div>
@@ -79,7 +80,7 @@ a[href*="netlify"],[class*="netlify"],[id*="netlify"],iframe[src*="netlify"],bod
 <div class="row"><button id="atD">Departure ATIS</button><button id="atA">Arrival ATIS</button></div>
 <button class="cl" data-close="m_atis">Cancel</button></div></div>
 
-<div class="modal hide" id="m_rw"><div class="sheet"><h3>🛫 / 🛬 Runways &amp; wind</h3><div id="rwbody"></div><button class="cl" data-close="m_rw">Close</button></div></div>
+<div class="modal hide" id="m_rw"><div class="sheet"><h3>🛫 / 🛬 Runways &amp; wind</h3><div id="rwbody"></div><div class="row" style="margin:6px 0 0"><button id="rwMt">↻ Refresh METAR</button><button class="cl" data-close="m_rw">Close</button></div></div></div>
 
 <div class="modal hide" id="m_tod"><div class="sheet"><h3>TOD countdown</h3>
 <div class="row"><div class="lb"><small>MINUTES FROM NOW</small><input id="todm" inputmode="numeric" placeholder="min"></div></div>
@@ -115,9 +116,9 @@ function saveNow(){try{const o=S.ofp;if(!o)return;const d={};['phase','dep','arr
 d.ofp={...o,raw:{origin:o.raw.origin,destination:o.raw.destination,weather:o.raw.weather,tlr:o.raw.tlr}};d.met=S.met;d.log=LOGS;d.ts=Date.now();localStorage.setItem('acs',JSON.stringify(d))}catch(e){}}
 function restore(){try{const d=JSON.parse(localStorage.getItem('acs')||'null');if(!d||!d.ofp)return;
 ['phase','dep','arr','appr','sid','star','gate','sq','start','tod','fired','freq','alt','initAlt','reqSid','reqStar','todMan','extraRw','pend','last','names'].forEach(k=>{if(d[k]!==undefined)S[k]=d[k]});
-S.ofp=d.ofp;S.met=d.met||{};LOGS.length=0;$('log').innerHTML='';(d.log||[]).forEach(e=>{LOGS.push(e);renderLog(e)});
+S.ofp=d.ofp;if(!S.ofp.icaoCs)S.ofp.icaoCs=S.ofp.cs;applyTel();S.met=d.met||{};LOGS.length=0;$('log').innerHTML='';(d.log||[]).forEach(e=>{LOGS.push(e);renderLog(e)});
 $('ofp').innerHTML=`<b style="color:var(--t)">${esc(S.ofp.cs)}</b> ${esc(S.ofp.ac)} · ${S.ofp.d}→${S.ofp.a} · ${S.ofp.fl}`;
-if(S.fired&&!S.start)$('tTod').textContent='TOD: DUE';setStat('↺ Flight restored: '+S.ofp.cs+' '+S.ofp.d+'→'+S.ofp.a,'ok');tickNow();loadRunways([S.ofp.d,S.ofp.a])}catch(e){}}
+if(S.fired&&!S.start)$('tTod').textContent='TOD: DUE';setStat('↺ Flight restored: '+S.ofp.cs+' '+S.ofp.d+'→'+S.ofp.a,'ok');tickNow();loadRunways([S.ofp.d,S.ofp.a]);metar(true);resolveTel()}catch(e){}}
 
 /* ---------- audio ---------- */
 let AC=null,spk=false,SIL=null,voices=[],atcV,pilV;const SILURL='data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
@@ -142,7 +143,18 @@ try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}
 function squelch(d=.18){return new Promise(r=>{if(!AC||!S.voiceOn)return r();try{const n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)*.6;const s=AC.createBufferSource();s.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1800;f.Q.value=.7;const g=AC.createGain();g.gain.value=.35;s.connect(f);f.connect(g);g.connect(AC.destination);s.start();s.onended=r;setTimeout(r,d*1000+80)}catch(e){r()}})}
 const NATO={A:'Alpha',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu'};
 const DG={0:'zero',1:'one',2:'two',3:'tree',4:'four',5:'fife',6:'six',7:'seven',8:'eight',9:'niner'};
-const TEL={DLH:'Lufthansa',BAW:'Speedbird',CSA:'Csa lines',RYR:'Ryanair',EZY:'Easy',AAL:'American',UAL:'United',DAL:'Delta',KLM:'K L M',AFR:'Air France',SAS:'Scandinavian',AUA:'Austrian',SWR:'Swiss',THY:'Turkish',UAE:'Emirates',WZZ:'Wizzair',ACZ:'Air Czechia',VLG:'Vueling',IBE:'Iberia',LOT:'Lot',FIN:'Finnair'};
+const TEL={AFR:'Airfrans',BAW:'Speedbird',DLH:'Lufthansa',KLM:'KLM',AUA:'Austrian',SWR:'Swiss',EZY:'Easy',EJU:'Alpine',RYR:'Ryanair',WZZ:'Wizzair',VLG:'Vueling',IBE:'Iberia',AEA:'Europa',TAP:'Air Portugal',SAS:'Scandinavian',NAX:'Nor Shuttle',FIN:'Finnair',LOT:'Pollot',CSA:'Csa lines',TVS:'Skytravel',ACZ:'Air Czechia',CCM:'Corsica',EWG:'Eurowings',CFG:'Condor',TUI:'Tuifly',GEC:'Lufthansa Cargo',VJH:'VistaJet',NJE:'Fraction',
+UAE:'Emirates',QTR:'Qatari',THY:'Turkish',PGT:'Sunturk',AJA:'Anadolu',SXS:'Sunexpress',ETD:'Etihad',GFA:'Gulf Air',SVA:'Saudia',KAC:'Kuwaiti',OMA:'Oman Air',RJA:'Jordanian',MEA:'Cedar Jet',ELY:'El Al',MSR:'Egyptair',RAM:'Royalair Maroc',DAH:'Air Algerie',TAR:'Tunair',ETH:'Ethiopian',SAA:'Springbok',KQA:'Kenya',
+AEE:'Aegean',ROT:'Tarom',BTI:'Air Baltic',LZB:'Cherno More',AZA:'Alitalia',ITY:'Itarrow',NOS:'Neos',VLE:'Volotea',TRA:'Transavia',TVF:'France Soleil',MPH:'Martinair',BEL:'Beeline',EDW:'Edelweiss',LDM:'Lauda Motion',ADR:'Adria',CTN:'Croatia',ASL:'Air Serbia',ENT:'Enter',DLA:'Dolomiti',WIF:'Wideroe',ICE:'Iceair',EIN:'Shamrock',VIR:'Virgin',EXS:'Channex',TOM:'Tomjet',LOG:'Logan',CFE:'Flyer',SHT:'Shuttle',AFL:'Aeroflot',SDM:'Rossiya',SBI:'Sibair',UKR:'Ukraine International',
+AIC:'Air India',IGO:'Ifly',SIA:'Singapore',CPA:'Cathay',JAL:'Japan Air',ANA:'All Nippon',KAL:'Korean Air',AAR:'Asiana',CCA:'Air China',CES:'China Eastern',CSN:'China Southern',THA:'Thai',MAS:'Malaysian',QFA:'Qantas',ANZ:'New Zealand',
+AAL:'American',UAL:'United',DAL:'Delta',SWA:'Southwest',JBU:'Jetblue',ASA:'Alaska',ACA:'Air Canada',WJA:'Westjet',HAL:'Hawaiian',NKS:'Spirit Wings',FFT:'Frontier Flight',AAY:'Allegiant',AVA:'Avianca',AMX:'Aeromexico',VOI:'Volaris',GLO:'Gol Transporte',AZU:'Azul',ARG:'Argentina',FDX:'Fedex',UPS:'UPS',CLX:'Cargolux',BOX:'Box Cargo',TAY:'Quality',SWT:'Swift'};
+let TELX={};try{TELX=JSON.parse(localStorage.getItem('telx')||'{}')}catch(e){}
+const telOf=c=>TELX[c]||TEL[c]||'';
+function applyTel(){const o=S.ofp,m=(o.icaoCs||'').match(/^([A-Z]{3})(\d{1,4}[A-Z]{0,2})$/);if(!m){o.cs=o.icaoCs;return false}o.telCode=m[1];const t=telOf(m[1]);if(t){o.cs=t+' '+m[2];return true}o.cs=o.icaoCs;return false}
+function learnTel(r){const o=S.ofp;if(!o||!o.telCode||telOf(o.telCode))return;const t=String(r.callsign_tel||'').replace(/\d+/g,'').trim();if(/^[A-Za-z][A-Za-z' -]{1,24}$/.test(t)&&!/^[A-Z]{3}$/.test(t)){TELX[o.telCode]=t;try{localStorage.setItem('telx',JSON.stringify(TELX))}catch(e){}applyTel();hud()}}
+async function resolveTel(){const o=S.ofp;if(!o||applyTel())return;const key=LS.g('gk');if(!key||!o.telCode)return;
+for(const m of PREF.map(x=>x[0])){try{const r=await tmo(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:`What is the official ICAO radio telephony callsign (spoken designator) of the airline with ICAO code ${o.telCode}? Reply with ONLY JSON: {"tel":"<designator, or empty if unknown>"}`}]}],generationConfig:{temperature:0}})},7000);
+if(!r.ok)continue;const j=await r.json(),x=pj((j.candidates&&j.candidates[0]&&j.candidates[0].content.parts.map(q=>q.text||'').join(''))||'');if(x&&x.tel)learnTel({callsign_tel:x.tel});return}catch(e){}}}
 const dg=s=>s.replace(/\d/g,d=>' '+DG[d]+' ').replace(/\s+/g,' ').trim();const sp=s=>s.split('').map(c=>NATO[c]||c).join(' ');
 function altWords(n){const w=x=>String(x).split('').map(d=>DG[d]).join(' '),th=Math.floor(n/1000),h=Math.floor(n%1000/100),o=[];if(th)o.push(w(th)+' thousand');if(h)o.push(DG[h]+' hundred');if(!th&&!h)o.push(w(n));return o.join(' ')}
 function fmt(t){
@@ -155,7 +167,7 @@ t=t.replace(/\bFL\s?(\d{2,3})\b/g,(m,a)=>'flight level '+dg(a));
 t=t.replace(/\b(\d{3,5})\s?(?:ft|feet)\b/gi,(m,a)=>+a%100?dg(a)+' feet':altWords(+a)+' feet');
 t=t.replace(/\b(\d{2})([LRC])\b/g,(m,a,b)=>dg(a)+' '+({L:'Left',R:'Right',C:'Centre'})[b]);
 t=t.replace(/\b([A-Z]{1,2})-([A-Z]{3,4})\b/g,(m,a,b)=>sp(a+b));
-t=t.replace(/\b([A-Z]{3})(\d{1,4}[A-Z]{0,2})\b/g,(m,a,b)=>(TEL[a]||sp(a))+' '+dg(b.replace(/[A-Z]/g,c=>' '+NATO[c]+' ')));
+t=t.replace(/\b([A-Z]{3})(\d{1,4}[A-Z]{0,2})\b/g,(m,a,b)=>(telOf(a)||sp(a))+' '+dg(b.replace(/[A-Z]/g,c=>' '+NATO[c]+' ')));
 t=t.replace(/\bQNH\b/g,'Q-N-H').replace(/\bILS\b/g,'I-L-S').replace(/\bRNAV\b/g,'R-NAV').replace(/\bVOR\b/g,'V-O-R').replace(/\bSID\b/g,'S-I-D').replace(/\bIFR\b/g,'I-F-R').replace(/\bVFR\b/g,'V-F-R').replace(/\bUTC\b/g,'U-T-C').replace(/\bGPS\b/g,'G-P-S').replace(/\bRWY\b/g,'Runway').replace(/\bhPa\b/g,'hectopascals').replace(/\binHg\b/g,'inches').replace(/\bCAVOK\b/g,'CAV-O-K');
 const w=t.split(' ');let prev='',lt=false;
 for(let i=0;i<w.length;i++){const m=w[i].match(/^([A-Z])(\d{0,2})([,.;]?)$/);const ctx=/^(taxiway|taxiways|via|then|and|gate|stand|point|short|apron)$/i.test(prev.replace(/[,.;]/g,''));
@@ -179,23 +191,25 @@ const inHg=i=>/^(K|C|PA|PH|PG|PF|PM)/.test(i||'');
 function parseM(raw,icao){if(!raw)return null;const w=raw.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT/),q=raw.match(/\bQ(\d{4})\b/),a=raw.match(/\bA(\d{4})\b/);
 const qnh=q?+q[1]:a?Math.round(a[1]/100*33.8639):null;return{raw,icao,dir:w&&w[1]!=='VRB'?+w[1]:null,spd:w?+w[2]:0,gst:w&&w[3]?+w[3]:0,qnh,
 txt:qnh==null?'—':inHg(icao)?(a?(a[1]/100).toFixed(2):(qnh/33.8639).toFixed(2))+'"':qnh+'',say:qnh==null?'':inHg(icao)?'altimeter '+(a?a[1]:Math.round(qnh/33.8639*100)):'QNH '+qnh}}
-async function metar(){if(!S.ofp)return setStat('Load a SimBrief flight plan first','err');const D=S.ofp.d,A=S.ofp.a;let txt='';setStat('Fetching METAR…');
+async function metar(auto){if(!S.ofp){if(!auto)setStat('Load a SimBrief flight plan first','err');return}const D=S.ofp.d,A=S.ofp.a;let txt='';if(!auto)setStat('Fetching METAR…');
 try{txt=await get(`https://metar.vatsim.net/${D},${A}`);if(!txt.includes(D)&&!txt.includes(A))throw 0}catch(e){try{txt=await get(`https://aviationweather.gov/api/data/metar?ids=${D},${A}&format=raw`)}catch(e2){txt=''}}
-const L=txt.split('\n');const f=i=>L.find(l=>l.includes(i));const o=S.ofp.raw.weather||{};
-S.met.d=parseM(f(D)||o.orig_metar,D);S.met.a=parseM(f(A)||o.dest_metar,A);const live=f(D)||f(A);
-setStat(live?'✓ METAR updated':'Live METAR failed — using SimBrief weather',live?'ok':'err');hud();
-log('t',(S.met.d?S.met.d.raw:'n/a'),'METAR '+D);log('t',(S.met.a?S.met.a.raw:'n/a'),'METAR '+A);if(S.phase<4)windAdvise('d',!busy);else if(S.phase>=6&&S.phase<=8)windAdvise('a',!busy)}
-$('mt').onclick=metar;
+const L=txt.split('\n'),f=i=>L.find(l=>l.includes(i)),o=S.ofp.raw.weather||{},live=!!(f(D)||f(A));if(!live&&auto&&(S.met.d||S.met.a))return;
+S.met.d=parseM(f(D)||o.orig_metar,D)||S.met.d;S.met.a=parseM(f(A)||o.dest_metar,A)||S.met.a;S.metAt=Date.now();hud();
+const z=new Date().toISOString().slice(11,16)+'Z';if(!$('m_rw').classList.contains('hide'))openRw();
+if(!(auto&&busy))setStat(live?'METAR updated '+z:'METAR from SimBrief '+z,live?'ok':'err');
+if(S.phase<4)windAdvise('d',!busy);else if(S.phase>=6&&S.phase<=8)windAdvise('a',!busy)}
+$('mt').onclick=()=>metar(false);
+setInterval(()=>{if(S.ofp)metar(true)},15*60000);
 $('ld').onclick=async()=>{const u=$('sb').value.trim();if(!u)return;LS.s('sb',u);$('ofp').textContent='Loading…';
 try{const j=await get(`https://www.simbrief.com/api/xml.fetcher.php?username=${encodeURIComponent(u)}&json=1`,false);const g=j.general||{},o=j.origin||{},d=j.destination||{};
 S.ofp={raw:j,al:g.icao_airline||'',cs:(j.atc&&j.atc.callsign)||((g.icao_airline||'')+(g.flight_number||'')),ac:j.aircraft&&j.aircraft.icaocode||'',d:o.icao_code,a:d.icao_code,alt:j.alternate&&j.alternate.icao_code||'',route:g.route||'',fl:g.initial_altitude?'FL'+Math.round(g.initial_altitude/100):'FL350',cr:+g.initial_altitude||35000,sid:g.sid_ident||'',star:g.star_ident||'',ete:+(j.times&&j.times.est_time_enroute)||3600};
-S.dep=o.plan_rwy||'';S.arr=d.plan_rwy||'';S.ofp.dr=S.dep;S.ofp.ar=S.arr;S.sid=S.ofp.sid;S.star=S.ofp.star;S.reqSid='';S.reqStar='';S.todMan=null;S.names={};S.alt='';S.initAlt=0;S.extraRw={d:[],a:[]};
+S.ofp.icaoCs=S.ofp.cs;applyTel();resolveTel();S.dep=o.plan_rwy||'';S.arr=d.plan_rwy||'';S.ofp.dr=S.dep;S.ofp.ar=S.arr;S.sid=S.ofp.sid;S.star=S.ofp.star;S.reqSid='';S.reqStar='';S.todMan=null;S.names={};S.alt='';S.initAlt=0;S.extraRw={d:[],a:[]};
 S.start=0;S.fired=false;$('tTod').textContent='STANDBY (ON GND)';pickAtc(true);fillVoiceUi();setPhase(-1);hud();
 $('ofp').innerHTML=`<b style="color:var(--t)">${esc(S.ofp.cs)}</b> ${esc(S.ofp.ac)} · ${S.ofp.d}→${S.ofp.a} · ${S.ofp.fl}`;
 setStat('✓ Flight plan loaded: '+S.ofp.cs+' '+S.ofp.d+'→'+S.ofp.a,'ok');closeM('m_setup');metar();loadRunways([S.ofp.d,S.ofp.a])}catch(e){$('ofp').textContent='SimBrief load failed — check username / connection.';setStat('SimBrief load failed','err')}};
 
 /* ---------- HUD, TOD, phases ---------- */
-function hud(){save();const o=S.ofp;$('tCs').textContent=o?o.cs:'—';$('tFq').textContent=S.freq||'—';$('tRw').textContent=(S.dep||'—')+' / '+(S.arr||'—');
+function hud(){save();const o=S.ofp;$('tCs').textContent=o?(o.icaoCs||o.cs):'—';$('tFq').textContent=S.freq||'—';$('tRw').textContent=(S.dep||'—')+' / '+(S.arr||'—');
 $('tQ').textContent=(S.met.d?S.met.d.txt:'—')+' / '+(S.met.a?S.met.a.txt:'—');$('tGt').textContent=S.gate||$('dg').value.trim()||'—'}
 function todMins(){const o=S.ofp,ete=o.ete/60;let d=Math.max(0,(o.cr-3000)/1000*0.55)+10;d=Math.min(d,ete*.4);return Math.max(ete-d,Math.min(15,ete*.5))}
 function btn(){$('gaRow').classList.toggle('hide',!(S.phase===7||S.phase===8));const b=$('pri');if(S.pend&&!S.arb){b.className='pri rb';b.textContent='✅ READBACK'}else{b.className='pri';const n=PH[S.phase+1];b.textContent=n?'▶ '+String(S.phase+2).padStart(2,'0')+' '+n[0]:'■ Flight complete'}}
@@ -206,7 +220,7 @@ function setPhase(k){S.phase=k;if(k===4&&!S.start){S.start=Date.now();const mins
 function tickNow(){if(!S.start)return;const r=S.tod-Date.now();$('tTod').textContent=r>0?'T-'+Math.floor(r/60000)+':'+String(Math.floor(r%60000/1000)).padStart(2,'0'):'TOD NOW';
 if(r<=0&&!S.fired&&(S.phase===4||S.phase===5)){log('s','Top of descent reached.');todDue()}}
 setInterval(tickNow,1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(!S.ofp)restore();tickNow();hud()}else saveNow()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(!S.ofp)restore();tickNow();hud();if(S.ofp&&Date.now()-(S.metAt||0)>15*60000)metar(true)}else saveNow()});
 window.addEventListener('focus',()=>{tickNow()});window.addEventListener('pageshow',()=>{if(!S.ofp)restore();tickNow()});window.addEventListener('pagehide',saveNow);
 $('tTodK').onclick=()=>{$('todm').value=S.start?Math.max(0,Math.round((S.tod-Date.now())/60000)):(S.todMan!=null?S.todMan:(S.ofp?Math.round(todMins()):''));openM('m_tod')};
 $('todset').onclick=()=>{const m=parseFloat($('todm').value);if(!(m>=0))return setStat('Enter TOD minutes first','err');closeM('m_tod');
@@ -267,8 +281,8 @@ Flight: callsign ${o.cs}, airline ${o.al}, aircraft ${o.ac}, ${o.d}->${o.a}, alt
 Current state: phase ${S.phase>=0?PH[S.phase][0]:'cold and dark'}, dep rwy ${S.dep}, arr rwy ${S.arr}, approach ${S.appr}, cleared altitude ${S.alt||'none'}, squawk ${S.sq||'not assigned'}, departure stand ${dgt||'unknown'}.
 METAR ${o.d}: ${S.met.d?S.met.d.raw:'n/a'}. METAR ${o.a}: ${S.met.a?S.met.a.raw:'n/a'}.
 Known runways at ${o.d}: ${rwList('d').join(', ')||'unknown'}; at ${o.a}: ${rwList('a').join(', ')||'unknown'}. Use only these runway designators. If the runway in use has a tailwind above 5 knots or a crosswind of 20+ knots, warn the pilot and recommend the best of them.
-Rules: STRICT ACCURACY — never invent gate/stand numbers, taxiway names, runway designators or runway crossings. At major airports (e.g. LKPR) you may use real taxiways and stands you are certain exist; at small airports (e.g. LZTT) or when unsure, give simple instructions and "${apron}"; never send a commercial airliner to GA parking or a GA apron. Mention crossing or holding short of another runway only if the airport really has intersecting runways. Use exactly the callsign "${o.cs}" in every transmission and readback. PHRASEOLOGY (strict ICAO/FAA, concise): no filler words (never "please", "thank you", "good day", "sir", "welcome"); every ATC transmission STARTS with the callsign (do not open with a station name); the pilot readback ENDS with the callsign; say "departure" instead of "takeoff" and never use "takeoff", "land" or "landing" except in the actual clearance ("cleared for takeoff", "cleared to land") — taxi, line-up and approach instructions must not contain them; readback_hint must repeat ALL safety-critical items from the transmission: SID/route limits, active runway, taxi route and any hold-short instructions, takeoff/landing clearance, altitudes/flight levels, headings, speeds, QNH/altimeter setting, squawk code and frequency changes, then the callsign. Same concise phraseology for every station. SID/STAR: use the active ones above; suggest one only if certain it exists, otherwise radar vectors; return active ones in state.sid / state.star. ILS: whenever you give descent, vectors or approach clearance for an ILS, state the altitude to maintain until established on the localizer / intercepting the glide slope (e.g. "descend and maintain 4000 feet until established, cleared ILS approach runway 27"); use a value you are reasonably sure of, otherwise a typical 3000-4000 feet followed by "or as published"; never present an uncertain number as an official chart value. English only. QNH in ${inHg(o.d)?'inHg':'hPa'} at departure, ${inHg(o.a)?'inHg':'hPa'} at destination. Write taxiways and runways as plain identifiers (B3, 24L) — a formatter converts them to phonetics. Frequencies like 121.900. readback_hint is the pilot's correct readback. assigned_gate: arrival only — a real stand only if certain, otherwise "${agate}"; otherwise "".
-Reply with ONLY this JSON, no markdown: {"controller_station":"","frequency":"","atc_message":"","readback_hint":"","assigned_gate":"","intent":"clr|psh|txi|tko|clb|crz|dsc|app|lnd|gate|sdn|dchg|achg|rsid|rstar|info","state":{"dep_rwy":"","arr_rwy":"","approach":"ILS|RNAV|VOR|Visual","altitude":"","sid":"","star":""}}`}
+Rules: STRICT ACCURACY — never invent gate/stand numbers, taxiway names, runway designators or runway crossings. At major airports (e.g. LKPR) you may use real taxiways and stands you are certain exist; at small airports (e.g. LZTT) or when unsure, give simple instructions and "${apron}"; never send a commercial airliner to GA parking or a GA apron. Mention crossing or holding short of another runway only if the airport really has intersecting runways. Use exactly the callsign "${o.cs}" in every transmission and readback; it is already the airline's official radio telephony designator plus flight number (airline ICAO code ${o.telCode||"n/a"}) — never spell an airline code letter by letter (CCM is "Corsica", not Charlie Charlie Mike). If it still contains a raw 3-letter airline code, convert it yourself to the airline's official radio telephony designator, use that consistently and return it in callsign_tel. PHRASEOLOGY (strict ICAO/FAA, concise): no filler words (never "please", "thank you", "good day", "sir", "welcome"); every ATC transmission STARTS with the callsign (do not open with a station name); the pilot readback ENDS with the callsign; say "departure" instead of "takeoff" and never use "takeoff", "land" or "landing" except in the actual clearance ("cleared for takeoff", "cleared to land") — taxi, line-up and approach instructions must not contain them; readback_hint must repeat ALL safety-critical items from the transmission: SID/route limits, active runway, taxi route and any hold-short instructions, takeoff/landing clearance, altitudes/flight levels, headings, speeds, QNH/altimeter setting, squawk code and frequency changes, then the callsign. Same concise phraseology for every station. SID/STAR: use the active ones above; suggest one only if certain it exists, otherwise radar vectors; return active ones in state.sid / state.star. ILS: whenever you give descent, vectors or approach clearance for an ILS, state the altitude to maintain until established on the localizer / intercepting the glide slope (e.g. "descend and maintain 4000 feet until established, cleared ILS approach runway 27"); use a value you are reasonably sure of, otherwise a typical 3000-4000 feet followed by "or as published"; never present an uncertain number as an official chart value. English only. QNH in ${inHg(o.d)?'inHg':'hPa'} at departure, ${inHg(o.a)?'inHg':'hPa'} at destination. Write taxiways and runways as plain identifiers (B3, 24L) — a formatter converts them to phonetics. Frequencies like 121.900. readback_hint is the pilot's correct readback. assigned_gate: arrival only — a real stand only if certain, otherwise "${agate}"; otherwise "".
+Reply with ONLY this JSON, no markdown: {"controller_station":"","frequency":"","atc_message":"","readback_hint":"","assigned_gate":"","callsign_tel":"","intent":"clr|psh|txi|tko|clb|crz|dsc|app|lnd|gate|sdn|dchg|achg|rsid|rstar|info","state":{"dep_rwy":"","arr_rwy":"","approach":"ILS|RNAV|VOR|Visual","altitude":"","sid":"","star":""}}`}
 async function ai(k,said){S.cancel=false;S.pendAi=true;try{return await ai0(k,said)}finally{S.pendAi=false}}
 async function ai0(k,said){const key=LS.g('gk'),o=S.ofp;
 const off=why=>{badge('OFFLINE ATC');if(why)S.err=why;setStat('⚠ OFFLINE ATC — '+String(S.err).split('\n')[0].slice(0,150),'err');return said?(()=>{const kk=offVoice(said);return{...offline(kk==='x'?'x':kk),intent:kk}})():offline(k)};
@@ -293,6 +307,8 @@ const d=(m[2].match(/../g)||[]).map(x=>WXD[x]).join(' '),p=(m[3].match(/../g)||[
 return(m[1]==='-'?'light ':m[1]==='+'?'heavy ':'')+(p?(d?d+' ':'')+p:d.replace(/ (of|with)$/,''))+(m[1]==='VC'?' in the vicinity':'')}
 const CL={FEW:'few',SCT:'scattered',BKN:'broken',OVC:'overcast'};const tnum=s=>s[0]==='M'?'minus '+(+s.slice(1)):''+(+s);
 function atis(side){const o=S.ofp;if(!o){setStat('Load a SimBrief flight plan first','err');openM('m_setup');return}
+if(side==='a'&&S.phase<5){setStat('Arrival ATIS not available yet — too far (pre-departure / climb-out)','err');return}
+if(side==='d'&&S.phase>=5){setStat('Departure ATIS no longer available — airborne / en route','err');return}
 const ic=side==='d'?o.d:o.a,m=side==='d'?S.met.d:S.met.a;if(!m||!m.raw){setStat('No METAR for '+ic+' — tap Refresh METAR in Setup','err');return}
 const body=m.raw.split(/\b(?:RMK|TEMPO|BECMG|NOSIG)\b/)[0],tk=body.trim().split(/\s+/);const tm=body.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);const hh=tm?tm[2]:'00',mn=tm?tm[3]:'00';
 const LN=NATO[String.fromCharCode(65+(+hh%26))];const rw=side==='d'?S.dep:S.arr;
@@ -304,7 +320,7 @@ if(/^VV\d{3}$/.test(t))return'vertical visibility '+(+t.slice(2)*100)+' feet';if
 const td=tk.find(t=>/^M?\d{2}\/M?\d{2}$/.test(t));const tmp=td?'Temperature '+tnum(td.split('/')[0])+', dew point '+tnum(td.split('/')[1])+'. ':'';
 const txt=`${airportName(ic)} ${side==='d'?'departure':'arrival'} information ${LN}. Time ${hh}${mn} zulu. ${side==='a'?(S.appr==='Visual'?'Visual':S.appr)+' approach expected. ':''}${rw?'Runway in use '+rw+'. ':''}${wind}. ${vis?vis+'. ':''}${wx.length?'Weather: '+wx.join(', ')+'. ':''}${cl.length?'Clouds: '+cl.join(', ')+'. ':''}${tmp}${m.say}. Advise on initial contact you have information ${LN}.`;
 S.last=txt;log('t',txt,'ATIS · '+ic+' · information '+LN);setStat('📻 ATIS '+ic+' information '+LN,'ok');speak(txt,'a')}
-$('bAt').onclick=()=>{if(!S.ofp){setStat('Load a SimBrief flight plan first','err');openM('m_setup');return}$('atD').textContent='Departure ATIS · '+S.ofp.d;$('atA').textContent='Arrival ATIS · '+S.ofp.a;openM('m_atis')};
+$('bAt').onclick=()=>{if(!S.ofp){setStat('Load a SimBrief flight plan first','err');openM('m_setup');return}$('atD').textContent='Departure ATIS · '+S.ofp.d;$('atA').textContent='Arrival ATIS · '+S.ofp.a;const dOk=S.phase<=4,aOk=S.phase>=5;$('atD').disabled=!dOk;$('atA').disabled=!aOk;if(!dOk)$('atD').textContent+=' — airborne';if(!aOk)$('atA').textContent+=' — too far';openM('m_atis')};
 $('atD').onclick=()=>{closeM('m_atis');atis('d')};$('atA').onclick=()=>{closeM('m_atis');atis('a')};
 
 /* ---------- flow ---------- */
@@ -337,7 +353,7 @@ b=b+(x.length?(b?', ':'')+x.join(', '):'')+(b||x.length?', ':'')+cs+'.';b=b.char
 r.atc_message=m;r.readback_hint=b;return r}
 function fixGate(r){if(!S.ofp||!AIRL(S.ofp.ac))return r;const rx=/general aviation (?:parking|apron|area|ramp)|\bGA (?:parking|apron|area|ramp)|general parking(?: ?\/ ?apron)?(?: apron)?/gi,t="the main terminal apron, stand at pilot's discretion";
 ['atc_message','readback_hint'].forEach(f=>{if(r[f])r[f]=r[f].replace(rx,t)});if(r.assigned_gate&&/general|\bGA\b/i.test(r.assigned_gate))r.assigned_gate='main terminal apron';return r}
-async function deliver(r,mode){fixPhrase(r);fixGate(r);if(r.assigned_gate)S.gate=r.assigned_gate;if(r.frequency)S.freq=r.frequency;hud();S.last=r.atc_message;
+async function deliver(r,mode){learnTel(r);fixPhrase(r);fixGate(r);if(r.assigned_gate)S.gate=r.assigned_gate;if(r.frequency)S.freq=r.frequency;hud();S.last=r.atc_message;
 log('a',r.atc_message,'ATC · '+r.controller_station+' · '+r.frequency,!S.arb&&r.readback_hint?r.readback_hint:'');
 await speak(r.atc_message,'a');
 if(mode==='phase'&&r.readback_hint){if(S.arb){log('p',r.readback_hint,'PILOT · readback');await speak(r.readback_hint,'p')}else S.pend=r.readback_hint}btn()}
@@ -347,7 +363,7 @@ try{if(typeof k==='number')setPhase(k);const key=typeof k==='number'?PH[k][1]:k;
 if(pq){log('p',pq,'PILOT · request');await speak(pq,'p')}const r=await pAi;if(id!==S.rid)return;await deliver(r,'phase');if(key==='ga')setPhase(7);if(['psh','txi','dchg'].includes(key))await windAdvise('d',true,key==='dchg');else if(['dsc','app','achg'].includes(key))await windAdvise('a',true,key==='achg')}finally{if(id===S.rid)busy=false;btn()}}
 async function voice(t){if(!S.ofp){openM('m_setup');setStat('Load a SimBrief flight plan first','err');return}if(busy){setStat('ATC is busy — wait for the current transmission','err');return}
 if(/go(?:ing)?\s+around|missed approach/i.test(t)){if(S.phase<7||S.phase>8){setStat('Go-around is available during approach / landing only','err');return}log('p',t,'PILOT');S.skipReq=true;return run('ga')}
-if(/\batis\b/i.test(t)){log('p',t,'PILOT');return atis(/arriv|destination/i.test(t)?'a':/depart/i.test(t)?'d':(S.phase>=6?'a':'d'))}
+if(/\batis\b/i.test(t)){log('p',t,'PILOT');return atis(/arriv|destination/i.test(t)?'a':/depart/i.test(t)?'d':(S.phase>=5?'a':'d'))}
 busy=true;S.pend='';try{log('p',t,'PILOT');setStat('Heard: “'+t+'” — sending to ATC…');const r=await ai(null,t);apply(r);await deliver(r,'voice');if(['dchg','txi'].includes(r.intent))await windAdvise('d',true,true);else if(['achg','app','dsc'].includes(r.intent))await windAdvise('a',true,r.intent==='achg')}finally{busy=false;btn()}}
 async function doRB(){if(busy||!S.pend)return;busy=true;const t=S.pend;S.pend='';btn();try{log('p',t,'PILOT · readback');await speak(t,'p')}finally{busy=false;btn()}}
 $('pri').onclick=()=>{if(S.pend&&!S.arb)doRB();else if(S.phase<PH.length-1)run(S.phase+1)};
@@ -362,7 +378,7 @@ $('bSet').onclick=()=>openM('m_setup');
 $('bPr').onclick=()=>{$('dr').value=S.dep;$('ar').value=S.arr;$('ap').value=S.appr;$('sid').value=S.sid||'';$('star').value=S.star||'';openM('m_proc')};
 $('reqchg').onclick=async()=>{if(!S.ofp){closeM('m_proc');openM('m_setup');return setStat('Load a SimBrief flight plan first','err')}
 const d=$('dr').value.trim().toUpperCase(),a=$('ar').value.trim().toUpperCase(),p=$('ap').value,sd=$('sid').value.trim().toUpperCase(),st=$('star').value.trim().toUpperCase();closeM('m_proc');let any=false;
-if(d&&d!==S.dep){S.dep=d;any=true;await run('dchg')}if((a&&a!==S.arr)||p!==S.appr){S.arr=a||S.arr;S.appr=p;any=true;await run('achg')}
+if(d&&d!==S.dep){any=true;if(S.phase>3)setStat('Departure runway can only be changed before departure','err');else{S.dep=d;await run('dchg')}}if((a&&a!==S.arr)||p!==S.appr){any=true;if(S.phase<5)setStat('Arrival runway / approach: too far — available from cruise / descent onwards','err');else{S.arr=a||S.arr;S.appr=p;await run('achg')}}
 if(sd&&sd!==S.sid){S.reqSid=sd;any=true;await run('rsid')}if(st&&st!==S.star){S.reqStar=st;any=true;await run('rstar')}if(!any)setStat('No change requested','err');hud()};
 $('bCyc').onclick=()=>{pickAtc(true);fillVoiceUi();setStat('ATC voice: '+(atcV?atcV.name:'—'),'ok');if(S.voiceOn&&atcV){stopAudio();speak('Radio check, how do you read?','a')}};
 $('bClr').onclick=()=>{$('log').innerHTML='';LOGS.length=0;save();setStat('Log cleared','ok')};
@@ -408,7 +424,8 @@ const ws=!m?'no METAR loaded':m.spd===0?'calm':(m.dir==null?'variable':String(m.
 let h=`<div style="color:var(--m);font-size:10px;letter-spacing:.1em;margin:4px 0">${side==='d'?'🛫 DEPARTURE':'🛬 ARRIVAL'} · ${esc(ic)} · ${esc(airportName(ic))}</div><div style="margin-bottom:5px;color:var(--c)">Wind ${ws}</div>`;
 if(side==='a')h+=`<div class="row"><div class="lb"><small>APPROACH</small><select id="rwAp">${['ILS','RNAV','VOR','Visual'].map(a=>`<option value="${a}"${a===S.appr?' selected':''}>${a==='Visual'?'VISUAL':a}</option>`).join('')}</select></div></div>`;
 rows.forEach(({r,c})=>{let cls='',txt='no wind data';if(c){if(c.hw<0){cls=-c.hw>=5?'rd':'am';txt='TAIL '+(-c.hw)+' kt'}else{cls=best&&best.r===r&&c.hw>0?'g':'';txt='HEAD '+c.hw+' kt'}txt+=' · XW '+Math.abs(c.xw)+' kt'+(c.xw===0?'':c.xw>0?' R':' L')}
-h+=`<div class="rwr ${cls}"><b>${r}</b><span>${txt}${r===cur?' · current':''}</span><button data-side="${side}" data-rw="${r}">Request RWY ${r}</button></div>`});
+const ok=side==='d'?S.phase<=3:S.phase>=5;
+h+=`<div class="rwr ${cls}${r===cur?' cur':''}"><b>${r}</b><span>${txt}</span>${r===cur?`<i class="ab">ACTIVE ${side==='d'?'DEP':'ARR'}</i>`:''}${ok?`<button data-side="${side}" data-rw="${r}">Request RWY ${r}</button>`:`<button disabled class="dis">${side==='d'?'Airborne':'Too far / Pre-departure'}</button>`}</div>`});
 return h+`<div class="row"><input id="rwadd_${side}" placeholder="add runway e.g. 24L" autocapitalize="characters"><button data-add="${side}" style="flex:.4">Add</button></div>`}
 function wcomp(m,r){if(!m||m.dir==null||!m.spd)return null;const a=(m.dir-parseInt(r)*10)*Math.PI/180,g=Math.max(m.spd,m.gst||0);return{hw:Math.round(m.spd*Math.cos(a)),xw:Math.round(g*Math.sin(a))}}
 async function windAdvise(side,doSpeak,force){const o=S.ofp;if(!o)return false;const m=side==='d'?S.met.d:S.met.a,cur=side==='d'?S.dep:S.arr;if(!m||!cur)return false;const c=wcomp(m,cur);if(!c)return false;
@@ -422,11 +439,11 @@ $('log').addEventListener('click',async e=>{const b=e.target.closest('button[dat
 if(busy){setStat('ATC is busy — wait for the current transmission','err');return}
 if(side==='d')S.dep=rwy;else S.arr=rwy;hud();busy=true;const t='Runway '+rwy+', '+S.ofp.cs+'.';try{log('p',t,'PILOT · readback');await speak(t,'p')}finally{busy=false}
 S.skipReq=true;run(side==='d'?'dchg':'achg')});
-function openRw(){if(!S.ofp){openM('m_setup');return setStat('Load a SimBrief flight plan first','err')}$('rwbody').innerHTML=rwSide('d')+'<hr style="border:0;border-top:1px solid #1f2a36;margin:8px 0">'+rwSide('a');openM('m_rw')}
-$('tRwK').onclick=openRw;
+function openRw(){if(!S.ofp){openM('m_setup');return setStat('Load a SimBrief flight plan first','err')}$('rwbody').innerHTML=`<div style="color:var(--m);font-size:11px;margin-bottom:2px">${S.metAt?'METAR updated '+new Date(S.metAt).toISOString().slice(11,16)+'Z':'METAR not loaded'}</div>`+rwSide('d')+'<hr style="border:0;border-top:1px solid #1f2a36;margin:8px 0">'+rwSide('a');openM('m_rw')}
+$('tRwK').onclick=openRw;$('rwMt').onclick=()=>metar(false);
 $('rwbody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 if(b.dataset.add){const side=b.dataset.add,r=normRw($('rwadd_'+side).value);if(!r)return setStat('Invalid runway designator','err');S.extraRw[side].push(r);openRw();return}
-if(b.dataset.rw){const side=b.dataset.side,r=b.dataset.rw;if(side==='a'){S.appr=$('rwAp')?$('rwAp').value:S.appr;S.arr=r}else S.dep=r;hud();closeM('m_rw');run(side==='d'?'dchg':'achg')}});
+if(b.dataset.rw){const side=b.dataset.side,r=b.dataset.rw;if(side==='d'?S.phase>3:S.phase<5){setStat('Not available at this stage of the flight','err');return}if(side==='a'){S.appr=$('rwAp')?$('rwAp').value:S.appr;S.arr=r}else S.dep=r;hud();closeM('m_rw');run(side==='d'?'dchg':'achg')}});
 $('bGa').onclick=()=>{if(S.phase<7||S.phase>8)return;run('ga')};
 $('bLoc').onclick=()=>{if(S.pendAi){cancelReq();setStat('⚡ Cancelled — generating local ATC…','err')}else{stopAudio();if(busy){S.rid++;busy=false;btn();setStat('⚡ Unstuck — ready','ok')}else setStat('No request pending','ok')}};
 $('pvsel').onchange=()=>{LS.s('pv',$('pvsel').value);pickPilot();pickAtc(false);fillVoiceUi();setStat('Pilot voice: '+(pilV?pilV.name:'—'),'ok')};
